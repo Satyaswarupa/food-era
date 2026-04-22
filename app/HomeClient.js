@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import LogoutButton from './LogoutButton';
 import FoodCard from './FoodCard';
+import { getSocket } from './lib/socketClient';
 
 export default function HomeClient({ user, foods }) {
   const [cart, setCart] = useState([]);
@@ -88,6 +89,9 @@ export default function HomeClient({ user, foods }) {
         alert(data.error || 'Failed to place order');
         return;
       }
+
+      const socket = getSocket();
+      socket.emit('order:new', { orderId: data?.order?._id });
 
       setCart([]);
       setShowCheckoutModal(false);

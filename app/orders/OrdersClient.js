@@ -2,15 +2,33 @@
 
 import { useEffect, useState } from 'react';
 import OrderProgress from './OrderProgress';
+import { getSocket } from '../lib/socketClient';
+import OrderNotifier from '../OrderNotifier';
 
-export default function OrdersClient() {
+export default function OrdersClient({ userId }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+
+    const socket = getSocket();
+    const refreshOnNew = () => fetchOrders();
+    const refreshOnStatus = (payload) => {
+      if (payload?.userId === userId) {
+        fetchOrders();
+      }
+    };
+
+    socket.on('order:new', refreshOnNew);
+    socket.on('order:status', refreshOnStatus);
+
+    return () => {
+      socket.off('order:new', refreshOnNew);
+      socket.off('order:status', refreshOnStatus);
+    };
+  }, [userId]);
 
   const fetchOrders = async () => {
     try {
@@ -47,6 +65,7 @@ export default function OrdersClient() {
 
   return (
     <div className="space-y-6">
+      <OrderNotifier role="user" userId={userId} />
       {orders.map((order) => (
         <div key={order._id} className="bg-white rounded-3xl p-6 shadow">
           <div className="flex justify-between items-start gap-4">

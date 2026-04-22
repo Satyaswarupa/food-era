@@ -4,12 +4,14 @@ import { useState } from 'react';
 import AddFoodForm from './AddFoodForm';
 import FoodList from './FoodList';
 import AdminOrders from './AdminOrders';
+import OrderNotifier from '../OrderNotifier';
 
 export default function AdminDashboardClient({ userEmail }) {
   const [activeView, setActiveView] = useState('orders');
 
   return (
     <div className="max-w-6xl mx-auto">
+      <OrderNotifier role="admin" />
       <div className="bg-white rounded-2xl shadow-md p-4 sm:p-6 mb-6">
         <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-2">👑 Admin Dashboard</h1>
         <p className="text-gray-600 text-sm sm:text-base">Welcome, {userEmail}</p>

@@ -24,7 +24,7 @@ export default async function OrdersPage() {
           </a>
         </div>
 
-        <OrdersClient />
+        <OrdersClient userId={user.userId} />
       </div>
     </div>
   );

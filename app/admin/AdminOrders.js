@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ORDER_STATUSES, getStatusIndex } from '../lib/orderStatus';
+import { getSocket } from '../lib/socketClient';
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -11,6 +12,16 @@ export default function AdminOrders() {
 
   useEffect(() => {
     fetchOrders();
+
+    const socket = getSocket();
+    const refreshOrders = () => fetchOrders();
+    socket.on('order:new', refreshOrders);
+    socket.on('order:status', refreshOrders);
+
+    return () => {
+      socket.off('order:new', refreshOrders);
+      socket.off('order:status', refreshOrders);
+    };
   }, []);
 
   const fetchOrders = async () => {
@@ -44,6 +55,14 @@ export default function AdminOrders() {
         alert(data.error || 'Failed to update status');
         return;
       }
+
+      const targetOrder = orders.find((order) => order._id === orderId);
+      const socket = getSocket();
+      socket.emit('order:status', {
+        orderId,
+        userId: targetOrder?.userId?.toString(),
+        status
+      });
 
       await fetchOrders();
     } finally {
