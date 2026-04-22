@@ -7,6 +7,7 @@ export default function FoodList() {
   const [foods, setFoods] = useState([]);
   const [editingFood, setEditingFood] = useState(null);
   const [form, setForm] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchFoods();
@@ -21,6 +22,8 @@ export default function FoodList() {
       }
     } catch (error) {
       console.error("Failed to fetch foods", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -76,18 +79,19 @@ export default function FoodList() {
 
   return (
     <div className="space-y-4 max-h-[650px] overflow-auto pr-2">
+      {loading && <p className="text-gray-500 font-medium">Loading food items...</p>}
       {foods.map(food => (
-        <div key={food._id} className="bg-white border rounded-3xl p-5">
-          <div className="flex items-start gap-5">
-            <img src={food.image} alt={food.name} className="w-24 h-24 object-cover rounded-2xl" />
+        <div key={food._id} className="bg-white border rounded-2xl p-4">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
+            <img src={food.image} alt={food.name} className="w-full sm:w-24 h-32 sm:h-24 object-cover rounded-2xl" />
 
             <div className="flex-1">
-              <h3 className="font-semibold text-xl">{food.name}</h3>
+              <h3 className="font-semibold text-lg sm:text-xl">{food.name}</h3>
               <p className="text-gray-600 text-sm mt-1 line-clamp-2">{food.description}</p>
-              <p className="text-2xl font-bold text-green-600 mt-2">₹{food.price}</p>
+              <p className="text-xl sm:text-2xl font-bold text-green-600 mt-2">₹{food.price}</p>
             </div>
 
-            <div className="flex flex-col items-end gap-3">
+            <div className="flex sm:flex-col items-start sm:items-end gap-3 w-full sm:w-auto">
               {/* Toggle Switch */}
               <label className="relative inline-flex items-center cursor-pointer">
                 <input 
@@ -98,16 +102,16 @@ export default function FoodList() {
                 />
                 <div className="w-14 h-7 bg-gray-300 rounded-full peer peer-checked:bg-green-600 peer-focus:ring-4 peer-focus:ring-blue-300 transition"></div>
                 <div className="absolute left-1 top-1 w-5 h-5 bg-white rounded-full peer-checked:translate-x-7 transition"></div>
-                <span className="ml-3 text-sm font-medium">
+                <span className="ml-2 text-xs sm:text-sm font-medium">
                   {food.isActive ? '✅ Active' : '❌ Disabled'}
                 </span>
               </label>
 
               <button
                 onClick={() => startEdit(food)}
-                className="px-5 py-2 bg-blue-600 text-white text-sm rounded-2xl hover:bg-blue-700"
+                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-xl hover:bg-blue-700"
               >
-                Edit
+                ✏️ Edit
               </button>
             </div>
           </div>

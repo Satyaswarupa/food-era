@@ -17,9 +17,11 @@ export default function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3.5 px-6 rounded-xl transition-all active:scale-95"
+      className="bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 px-4 rounded-xl transition-all active:scale-95"
+      aria-label="Logout"
+      title="Logout"
     >
-      Logout
+      🚪
     </button>
   );
 }
